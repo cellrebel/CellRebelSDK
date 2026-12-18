@@ -42,8 +42,8 @@
     <string name="status_not_initialized">Enter a client key and initialize the SDK.</string>
     <string name="status_initialized">SDK initialized. Ready to start measurements.</string>
     <string name="status_consent_required">SDK initialized. Measurements are disabled until data collection consent is accepted.</string>
+    <string name="status_preparing">Preparing measurement sequence…</string>
     <string name="status_running">Measurements are running…</string>
-    <string name="status_running_with_id">Measurements are running…\nSequence ID: %1$s</string>
     <string name="status_finished">Measurements finished.</string>
     <string name="status_failed">Measurements failed: %1$s</string>
 </resources>

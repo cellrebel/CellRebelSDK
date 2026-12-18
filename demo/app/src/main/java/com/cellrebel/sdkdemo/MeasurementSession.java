@@ -18,7 +18,8 @@ import com.cellrebel.sdk.workers.OnEventListener;
 final class MeasurementSession {
 	private static final String TAG = "CellRebelSDKDemo";
 
-	enum Status { NOT_INITIALIZED, INITIALIZED, RUNNING, FINISHED, FAILED }
+	/** PREPARING: Start was pressed, waiting for the SDK to start the sequence. RUNNING: the SDK reported onStart. */
+	enum Status { NOT_INITIALIZED, INITIALIZED, PREPARING, RUNNING, FINISHED, FAILED }
 
 	interface Observer {
 		void onSessionChanged();
@@ -57,7 +58,7 @@ final class MeasurementSession {
 	}
 
 	boolean isRunning() {
-		return status == Status.RUNNING;
+		return status == Status.PREPARING || status == Status.RUNNING;
 	}
 
 	void setObserver(@Nullable Observer observer) {
@@ -72,12 +73,12 @@ final class MeasurementSession {
 	}
 
 	void startMeasurements(Context context) {
-		update(Status.RUNNING, null);
+		update(Status.PREPARING, null);
 		CellRebelSDK.startMeasuring(context.getApplicationContext(), new OnEventListener() {
 			@Override
 			public void onStart(String measurementSequenceId) {
 				Log.d(TAG, "Measurements started, sequence id: " + measurementSequenceId);
-				mainHandler.post(() -> update(Status.RUNNING, measurementSequenceId));
+				mainHandler.post(() -> update(Status.RUNNING, null));
 			}
 
 			@Override

@@ -150,10 +150,11 @@ public class MainActivity extends AppCompatActivity implements MeasurementSessio
 						? getString(R.string.status_initialized)
 						: getString(R.string.status_consent_required));
 				break;
+			case PREPARING:
+				statusText.setText(R.string.status_preparing);
+				break;
 			case RUNNING:
-				statusText.setText(message == null
-						? getString(R.string.status_running)
-						: getString(R.string.status_running_with_id, message));
+				statusText.setText(R.string.status_running);
 				break;
 			case FINISHED:
 				statusText.setText(R.string.status_finished);
