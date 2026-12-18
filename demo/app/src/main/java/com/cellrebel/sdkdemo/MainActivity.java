@@ -132,13 +132,14 @@ public class MainActivity extends AppCompatActivity implements MeasurementSessio
 	private void render() {
 		boolean initialized = session.isInitialized();
 		boolean running = session.isRunning();
+		boolean coolingDown = session.isCoolingDown();
 		boolean consentAccepted = consentStatus().equals(ConsentActivity.CONSENT_ACCEPTED);
 		boolean hasKey = clientKeyInput.getText().toString().trim().length() > 0;
 
 		clientKeyInput.setEnabled(!initialized);
 		initButton.setEnabled(!initialized && hasKey);
-		startButton.setEnabled(initialized && !running && consentAccepted);
-		progress.setVisibility(running ? View.VISIBLE : View.GONE);
+		startButton.setEnabled(initialized && !running && !coolingDown && consentAccepted);
+		progress.setVisibility(running || coolingDown ? View.VISIBLE : View.GONE);
 
 		String message = session.getMessage();
 		switch (session.getStatus()) {
@@ -162,6 +163,9 @@ public class MainActivity extends AppCompatActivity implements MeasurementSessio
 			case FAILED:
 				statusText.setText(getString(R.string.status_failed, message));
 				break;
+		}
+		if (coolingDown) {
+			statusText.append("\n" + getString(R.string.status_next_run_countdown, session.secondsUntilNextRun()));
 		}
 	}
 

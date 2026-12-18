@@ -46,4 +46,5 @@
     <string name="status_running">Measurements are running…</string>
     <string name="status_finished">Measurements finished.</string>
     <string name="status_failed">Measurements failed: %1$s</string>
+    <string name="status_next_run_countdown">Time until next measurement: %1$ds</string>
 </resources>

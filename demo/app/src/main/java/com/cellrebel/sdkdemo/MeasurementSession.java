@@ -3,6 +3,7 @@ package com.cellrebel.sdkdemo;
 import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.util.Log;
 
 import androidx.annotation.Nullable;
@@ -17,6 +18,8 @@ import com.cellrebel.sdk.workers.OnEventListener;
  */
 final class MeasurementSession {
 	private static final String TAG = "CellRebelSDKDemo";
+	/** How long Start stays disabled after a run ends, finished or failed. */
+	private static final long COOLDOWN_MS = 60_000;
 
 	/** PREPARING: Start was pressed, waiting for the SDK to start the sequence. RUNNING: the SDK reported onStart. */
 	enum Status { NOT_INITIALIZED, INITIALIZED, PREPARING, RUNNING, FINISHED, FAILED }
@@ -35,7 +38,10 @@ final class MeasurementSession {
 	private Status status = Status.NOT_INITIALIZED;
 	private String clientKey;
 	private String message;
+	/** {@link SystemClock#elapsedRealtime()} at which the cooldown ends; 0 when there is none. */
+	private long cooldownEndsAt;
 	@Nullable private Observer observer;
+	private final Runnable cooldownTick = this::onCooldownTick;
 
 	private MeasurementSession() {
 	}
@@ -61,6 +67,16 @@ final class MeasurementSession {
 		return status == Status.PREPARING || status == Status.RUNNING;
 	}
 
+	boolean isCoolingDown() {
+		return cooldownEndsAt != 0;
+	}
+
+	/** Whole seconds left before the next run may start, rounded up. */
+	int secondsUntilNextRun() {
+		long remaining = cooldownEndsAt - SystemClock.elapsedRealtime();
+		return remaining <= 0 ? 0 : (int) ((remaining + 999) / 1000);
+	}
+
 	void setObserver(@Nullable Observer observer) {
 		this.observer = observer;
 	}
@@ -84,20 +100,46 @@ final class MeasurementSession {
 			@Override
 			public void onSuccess() {
 				Log.d(TAG, "Measurements finished");
-				mainHandler.post(() -> update(Status.FINISHED, null));
+				mainHandler.post(() -> end(Status.FINISHED, null));
 			}
 
 			@Override
 			public void onError(MeasurementError error) {
 				Log.w(TAG, "Measurements failed: " + error + " (" + error.getMessage() + ")");
-				mainHandler.post(() -> update(Status.FAILED, error.name() + ": " + error.getMessage()));
+				mainHandler.post(() -> end(Status.FAILED, error.name() + ": " + error.getMessage()));
 			}
 		});
+	}
+
+	private void end(Status status, @Nullable String message) {
+		cooldownEndsAt = SystemClock.elapsedRealtime() + COOLDOWN_MS;
+		update(status, message);
+		scheduleCooldownTick();
+	}
+
+	private void onCooldownTick() {
+		if (secondsUntilNextRun() == 0) {
+			cooldownEndsAt = 0;
+		} else {
+			scheduleCooldownTick();
+		}
+		notifyObserver();
+	}
+
+	/** Ticks on each whole-second boundary of the remaining time, so the countdown never skips a value. */
+	private void scheduleCooldownTick() {
+		long remaining = cooldownEndsAt - SystemClock.elapsedRealtime();
+		long delay = remaining % 1000;
+		mainHandler.postDelayed(cooldownTick, delay > 0 ? delay : 1000);
 	}
 
 	private void update(Status status, @Nullable String message) {
 		this.status = status;
 		this.message = message;
+		notifyObserver();
+	}
+
+	private void notifyObserver() {
 		if (observer != null) {
 			observer.onSessionChanged();
 		}
