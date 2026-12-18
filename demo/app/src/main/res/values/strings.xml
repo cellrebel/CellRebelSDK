@@ -35,4 +35,15 @@
     <string name="permissions_accept">Continue</string>
     <string name="permissions_decline">Not Now</string>
     <string name="image_content">location_image</string>
+    <string name="client_key_label">Client key</string>
+    <string name="client_key_hint">Enter client key</string>
+    <string name="init_button">Initialize SDK</string>
+    <string name="start_button">Start measurements</string>
+    <string name="status_not_initialized">Enter a client key and initialize the SDK.</string>
+    <string name="status_initialized">SDK initialized. Ready to start measurements.</string>
+    <string name="status_consent_required">SDK initialized. Measurements are disabled until data collection consent is accepted.</string>
+    <string name="status_running">Measurements are running…</string>
+    <string name="status_running_with_id">Measurements are running…\nSequence ID: %1$s</string>
+    <string name="status_finished">Measurements finished.</string>
+    <string name="status_failed">Measurements failed: %1$s</string>
 </resources>
