@@ -19,6 +19,7 @@ public class ConsentActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_consent);
+        SystemBarInsets.apply(this);
 
         Button btnAccept = findViewById(R.id.button_accept);
         Button btnDecline = findViewById(R.id.button_decline);

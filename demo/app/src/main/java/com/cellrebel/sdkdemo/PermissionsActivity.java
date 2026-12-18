@@ -27,6 +27,7 @@ public class PermissionsActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.permissions);
+        SystemBarInsets.apply(this);
 
         Button btnAccept = findViewById(R.id.permissions_accept);
         Button btnDecline = findViewById(R.id.permissions_decline);

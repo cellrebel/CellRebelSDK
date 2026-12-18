@@ -2,7 +2,6 @@ package com.cellrebel.sdkdemo;
 
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.os.Build;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -15,8 +14,6 @@ import android.widget.TextView;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 public class MainActivity extends AppCompatActivity implements MeasurementSession.Observer {
 	private static final String DEFAULT_CLIENT_KEY = "8ev58f3fsx";
@@ -55,7 +52,7 @@ public class MainActivity extends AppCompatActivity implements MeasurementSessio
 	protected void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		setContentView(R.layout.activity_main);
-		applyStatusBarInset(findViewById(R.id.main_root));
+		SystemBarInsets.apply(this);
 
 		clientKeyInput = findViewById(R.id.client_key_input);
 		initButton = findViewById(R.id.init_button);
@@ -165,24 +162,6 @@ public class MainActivity extends AppCompatActivity implements MeasurementSessio
 				statusText.setText(getString(R.string.status_failed, message));
 				break;
 		}
-	}
-
-	/*
-	 * From API 35 apps targeting SDK 35+ are always edge-to-edge, and the AppCompat action bar
-	 * this demo uses no longer offsets the content by the status bar height: add it back.
-	 */
-	private void applyStatusBarInset(View root) {
-		if (Build.VERSION.SDK_INT < 35) {
-			return;
-		}
-		root.post(() -> {
-			WindowInsetsCompat insets = ViewCompat.getRootWindowInsets(getWindow().getDecorView());
-			if (insets != null) {
-				int top = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top;
-				int bottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom;
-				root.setPadding(root.getPaddingLeft(), top, root.getPaddingRight(), bottom);
-			}
-		});
 	}
 
 	private boolean hasAskedPermissions() {
