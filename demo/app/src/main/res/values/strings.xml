@@ -39,6 +39,7 @@
     <string name="client_key_hint">Enter client key</string>
     <string name="init_button">Initialize SDK</string>
     <string name="start_button">Start measurements</string>
+    <string name="autostart_checkbox">Enable autostart</string>
     <string name="status_not_initialized">Enter a client key and initialize the SDK.</string>
     <string name="status_initialized">SDK initialized. Ready to start measurements.</string>
     <string name="status_consent_required">SDK initialized. Measurements are disabled until data collection consent is accepted.</string>

@@ -7,6 +7,7 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -26,6 +27,7 @@ public class MainActivity extends AppCompatActivity implements MeasurementSessio
 	private Button startButton;
 	private ProgressBar progress;
 	private TextView statusText;
+	private CheckBox autostartCheckBox;
 
 	/** Set when Start was pressed before permissions were requested, so the run starts once they are. */
 	private boolean startAfterPermissions;
@@ -59,6 +61,9 @@ public class MainActivity extends AppCompatActivity implements MeasurementSessio
 		startButton = findViewById(R.id.start_button);
 		progress = findViewById(R.id.measurement_progress);
 		statusText = findViewById(R.id.status_text);
+		autostartCheckBox = findViewById(R.id.autostart_checkbox);
+		// A click, not a checked-state change, so that render() setting the state never feeds back.
+		autostartCheckBox.setOnClickListener(v -> session.setAutostart(autostartCheckBox.isChecked()));
 
 		if (savedInstanceState != null) {
 			startAfterPermissions = savedInstanceState.getBoolean(STATE_START_AFTER_PERMISSIONS);
@@ -133,12 +138,15 @@ public class MainActivity extends AppCompatActivity implements MeasurementSessio
 		boolean initialized = session.isInitialized();
 		boolean running = session.isRunning();
 		boolean coolingDown = session.isCoolingDown();
+		boolean autostart = session.isAutostart();
 		boolean consentAccepted = consentStatus().equals(ConsentActivity.CONSENT_ACCEPTED);
 		boolean hasKey = clientKeyInput.getText().toString().trim().length() > 0;
 
 		clientKeyInput.setEnabled(!initialized);
 		initButton.setEnabled(!initialized && hasKey);
-		startButton.setEnabled(initialized && !running && !coolingDown && consentAccepted);
+		startButton.setEnabled(initialized && !running && !coolingDown && !autostart && consentAccepted);
+		autostartCheckBox.setVisibility(session.hasAnyRunEnded() ? View.VISIBLE : View.GONE);
+		autostartCheckBox.setChecked(autostart);
 		progress.setVisibility(running || coolingDown ? View.VISIBLE : View.GONE);
 
 		String message = session.getMessage();

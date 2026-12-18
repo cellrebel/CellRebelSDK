@@ -40,6 +40,11 @@ final class MeasurementSession {
 	private String message;
 	/** {@link SystemClock#elapsedRealtime()} at which the cooldown ends; 0 when there is none. */
 	private long cooldownEndsAt;
+	/** Start a new run each time the cooldown ends. */
+	private boolean autostart;
+	/** Whether any run has ended yet; the autostart option is only offered after that. */
+	private boolean anyRunEnded;
+	private Context appContext;
 	@Nullable private Observer observer;
 	private final Runnable cooldownTick = this::onCooldownTick;
 
@@ -71,6 +76,28 @@ final class MeasurementSession {
 		return cooldownEndsAt != 0;
 	}
 
+	boolean isAutostart() {
+		return autostart;
+	}
+
+	boolean hasAnyRunEnded() {
+		return anyRunEnded;
+	}
+
+	/** Turning autostart on while the SDK is idle and the cooldown is over starts a run straight away. */
+	void setAutostart(boolean enabled) {
+		if (autostart == enabled) {
+			return;
+		}
+		autostart = enabled;
+		Log.d(TAG, "Autostart " + (enabled ? "enabled" : "disabled"));
+		if (enabled && isInitialized() && !isRunning() && !isCoolingDown()) {
+			startMeasurements(appContext);
+		} else {
+			notifyObserver();
+		}
+	}
+
 	/** Whole seconds left before the next run may start, rounded up. */
 	int secondsUntilNextRun() {
 		long remaining = cooldownEndsAt - SystemClock.elapsedRealtime();
@@ -82,7 +109,8 @@ final class MeasurementSession {
 	}
 
 	void initialize(Context context, String clientKey) {
-		CellRebelSDK.init(context.getApplicationContext(), clientKey);
+		appContext = context.getApplicationContext();
+		CellRebelSDK.init(appContext, clientKey);
 		this.clientKey = clientKey;
 		update(Status.INITIALIZED, null);
 		Log.d(TAG, "SDK initialized with client key " + clientKey);
@@ -113,17 +141,24 @@ final class MeasurementSession {
 
 	private void end(Status status, @Nullable String message) {
 		cooldownEndsAt = SystemClock.elapsedRealtime() + COOLDOWN_MS;
+		anyRunEnded = true;
 		update(status, message);
 		scheduleCooldownTick();
 	}
 
 	private void onCooldownTick() {
-		if (secondsUntilNextRun() == 0) {
-			cooldownEndsAt = 0;
-		} else {
+		if (secondsUntilNextRun() > 0) {
 			scheduleCooldownTick();
+			notifyObserver();
+			return;
 		}
-		notifyObserver();
+		cooldownEndsAt = 0;
+		if (autostart) {
+			Log.d(TAG, "Cooldown over, autostarting the next run");
+			startMeasurements(appContext);
+		} else {
+			notifyObserver();
+		}
 	}
 
 	/** Ticks on each whole-second boundary of the remaining time, so the countdown never skips a value. */
